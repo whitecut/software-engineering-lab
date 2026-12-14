@@ -1,0 +1,19 @@
+name: Hotel Booking CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Extract lab4 source
+        if: hashFiles('lab4-source.zip') != ''
+        run: python -m zipfile -e lab4-source.zip .
+      - name: Install test dependencies
+        run: python -m pip install pytest pytest-cov
+      - name: Run all tests and check pricing coverage
+        run: python -m pytest -v tests --cov=hotel_booking.pricing --cov-fail-under=80
